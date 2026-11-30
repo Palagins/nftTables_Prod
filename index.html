@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>nfTables Generator</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="stylesheet" type="text/css" href="./reset.min.css"/>
+        <link href=" https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css " rel="stylesheet"/>
+        <link rel="stylesheet" type="text/css" href="./style.css"/>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+        <script type="text/javascript" src="./main.js"></script>
+    </head>
+    <body>
+        <header>
+            <table id="ruletable">
+                <tbody>
+                    <tr>
+                        <th></th>
+                        <th>Direction</th>
+                        <th>Protocol</th>
+                        <th><span class="tip">Source IP <span class="tooltip">Supports single IP, IP-Ranges or CIDR Net-Masks<span class="example">1.1.1.1<br>192.168.0.0/24<br>192.168.1.33-192.168.1.69</span></span></span></th>
+                        <th><span class="tip">Source MAC <span class="tooltip">Supports : Notation<span class="example">AA:BB:CC:DD:EE:FF</span></span></span></th>
+                        <th><span class="tip">Target IP <span class="tooltip">Supports single IP, IP-Ranges or CIDR Net-Masks<span class="example">1.1.1.1<br>192.168.0.0/24<br>192.168.1.33-192.168.1.69</span></span></span></th>
+                        <th><span class="tip">Port(s) <span class="tooltip">Supports single ports, comma separated lists, or port ranges<span class="example">443<br>20,21<br>8080-8090</span></span></span></th>
+                        <th>Comment</th>
+                    </tr>
+                    <tr draggable="true">
+                        <td class="delete">
+                            <button><span class="tip">x<span class="tooltip">Do you really want to delete this line?</span></span></button>
+                        </td>
+                        <td class="direction">
+                            <select>
+                                <option value="input" selected>INPUT</option>
+                                <option value="output">OUTPUT</option>
+                                <option value="forward">FORWARD</option>
+                            </select>
+                        </td>
+                        <td class="protocol">
+                            <select>
+                                <option value="tcp" selected>TCP</option>
+                                <option value="udp">UDP</option>
+                                <option value="icmp">ICMP</option>
+                            </select>
+                        </td>
+                        <td class="sourceIP">
+                            <input type="text">
+                        </td>
+                        <td class="sourceMAC">
+                            <input type="text">
+                        </td>
+                        <td class="targetIP">
+                            <input type="text">
+                        </td>
+                        <td class="ports">
+                            <input type="text">
+                        </td>
+                        <td class="comment">
+                            <input type="text">
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </header>
+
+        <main>
+            <div class="container" id="buttons">
+                <button id="add"><span class="tip">Rule add<span class="tooltip">Creates a new line above this button</span></span></button>
+                <button id="save">Write to file</button> or copy the code below...
+            </div>
+            <div class="container">
+                <pre id="preRulesInput">
+
+#!/usr/bin/nft -f
+
+flush ruleset
+
+table ip filter {
+    # Rate limiting sets
+    set syn_flood_limit {
+        type ipv4_addr
+        timeout 1m
+        size 10000
+    }
+
+    # DDoS_Protection
+    set ddos_protection {
+        type ipv4_addr
+        timeout 10m
+        size 10000
+    }
+
+    set port_scanners {
+        type ipv4_addr
+        timeout 1h
+        size 10000
+    }
+
+    set brute_force_ips {
+        type ipv4_addr
+        timeout 24h
+        size 10000
+    }
+
+    chain input {
+        type filter hook input priority 0; policy drop;
+        ct state established,related counter accept
+
+        # alles auf lo
+        iif "lo" ct state new counter accept
+
+        # Basic protection
+        tcp flags syn meter syn_rate { ip saddr limit rate 10/second } accept
+        tcp flags syn add @syn_flood_limit { ip saddr timeout 1m } drop
+        ip saddr @port_scanners drop
+        ip saddr @brute_force_ips drop
+
+        # Packet size anomaly detection
+        meta length > 1000 tcp flags syn drop
+
+        # Fragment attack protection
+        ip protocol tcp ip frag-off & 0x1fff != 0 drop
+
+        # Bogus TCP flags
+        tcp flags & (fin|syn|rst|psh|ack|urg) == fin|syn|rst|psh|ack|urg drop
+        tcp flags & (fin|syn|rst|psh|ack|urg) == 0 drop
+
+        # XMAS and NULL scans
+        tcp flags & (fin|syn|rst|psh|ack|urg) == fin|syn|rst|ack|urg drop
+        tcp flags & (fin|syn|rst|psh|ack|urg) == syn|rst drop
+
+        ## Beginn eigene INPUT-Regeln
+                </pre>
+                <pre id="rulesInput">
+
+                </pre>
+                <pre id="preRulesForward">
+        ## Ende eigene INPUT-Regeln
+    }
+
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+        ct state established,related counter accept
+
+        # Basic protection
+
+        tcp flags syn add @syn_flood_limit { ip saddr timeout 1m } drop
+        ip saddr @port_scanners drop
+        ip saddr @brute_force_ips drop
+
+        # Packet size anomaly detection
+        meta length > 1000 tcp flags syn drop
+
+        # Fragment attack protection
+        ip protocol tcp ip frag-off & 0x1fff != 0 drop
+
+        # Bogus TCP flags
+        tcp flags & (fin|syn|rst|psh|ack|urg) == fin|syn|rst|psh|ack|urg drop
+        tcp flags & (fin|syn|rst|psh|ack|urg) == 0 drop
+
+        # XMAS and NULL scans
+        tcp flags & (fin|syn|rst|psh|ack|urg) == fin|syn|rst|ack|urg drop
+        tcp flags & (fin|syn|rst|psh|ack|urg) == syn|rst drop
+
+        ## Beginn eigene FORWARD-Regeln
+                </pre>
+                <pre id="rulesForward">
+
+                </pre>
+                <pre id="preRulesOutput">
+        ## Ende eigene FORWARD-Regeln
+    }
+
+    chain output {
+        type filter hook output priority 0; policy drop;
+        ct state established,related counter accept
+
+        # alles auf lo
+        oif "lo" ct state new counter accept
+
+        ## Beginn eigene OUTPUT-Regeln
+                </pre>
+                <pre id="rulesOutput">
+
+                </pre>
+                <pre id="endRules">
+        ## Ende eigene OUTPUT-Regeln
+    }
+}
+                </pre>
+            </div>
+        </main>
+    </body>
+</html>

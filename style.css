@@ -1,0 +1,122 @@
+header {
+    margin: 0px 20px;
+}
+
+table {
+    width: 100%;
+    border-spacing: 0;
+    text-align: center;
+    margin-top: 4px;
+    border: 1px solid lightgray;
+}
+
+th, td {
+    padding: 5px;
+    border: 1px solid lightgray;
+    border-left: none;
+    border-top: none;
+    box-sizing: border-box;
+}
+
+th:last-child, td:last-child {
+    border-right: none;
+}
+
+/* Tooltips */
+.tip {
+    position: relative;
+    display: inline-block;
+    border-bottom: 1px dotted #000000;
+}
+
+.tip .tooltip {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 300px;
+    z-index: 10;
+    padding: 2px 5px;
+    background-color: #ffffe6;
+    border: 1px solid #000000;
+    border-radius: 5px;
+    font-weight: normal;
+    text-align: left;
+}
+
+.tip .tooltip .example {
+    display: block;
+    margin-top: 1em;
+    text-align: left;
+    font-style: italic;
+}
+
+.tip:hover .tooltip,
+.tip:active .tooltip {
+    display: block;
+}
+
+button {
+    margin: 5px 20px;
+    padding: 2px 5px;
+    border: 1px solid #000000;
+    border-radius: 3px;
+    background-color: rgba(255, 0, 0, 0.4);
+}
+
+button#add {
+    background-color: rgba(0, 200, 0, 0.4);
+    width: 100px;
+}
+
+button#save {
+    background-color: #EEB422;
+    width: 100px;
+}
+
+input {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background-color: transparent;
+    border: 2px solid lightgray;
+    border-radius: 3px;
+    text-align: center;
+}
+
+input.valid {
+    background-color: rgba(0, 160, 0, 0.08);
+}
+
+input.invalid {
+    background-color: rgba(255, 0, 0, 0.4);
+}
+
+input:disabled {
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+main pre {
+    overflow-x: auto;
+    font-size: 0.85rem;
+    margin-top: 26px;
+}
+
+#buttons {
+    margin-top: 10px;
+    border: 1px solid lightgray;
+    border-radius: 3px;
+}
+
+.invalid-row {
+    background-color: #ffebee !important;
+    border-left: 4px solid #c62828;
+    transition: background-color 0.3s;
+}
+
+.invalid-row:hover {
+    background-color: #ffcdd2 !important;
+}
