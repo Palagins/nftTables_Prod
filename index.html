@@ -20,21 +20,21 @@
                         <th></th>
                         <th>Direction</th>
                         <th>Protocol</th>
-                        <th><span class="tip">Source IP <span class="tooltip">Supports single IP, IP-Ranges or CIDR Net-Masks<span class="example">1.1.1.1<br>192.168.0.0/24<br>192.168.1.33-192.168.1.69</span></span></span></th>
-                        <th><span class="tip">Source MAC <span class="tooltip">Supports : Notation<span class="example">AA:BB:CC:DD:EE:FF</span></span></span></th>
-                        <th><span class="tip">Target IP <span class="tooltip">Supports single IP, IP-Ranges or CIDR Net-Masks<span class="example">1.1.1.1<br>192.168.0.0/24<br>192.168.1.33-192.168.1.69</span></span></span></th>
-                        <th><span class="tip">Port(s) <span class="tooltip">Supports single ports, comma separated lists, or port ranges<span class="example">443<br>20,21<br>8080-8090</span></span></span></th>
+                        <th><span class="tip">Source IP <span class="tip-content">Supports single IP, IP-Ranges or CIDR Net-Masks<span class="example">1.1.1.1<br>192.168.0.0/24<br>192.168.1.33-192.168.1.69</span></span></span></th>
+                        <th><span class="tip">Source MAC <span class="tip-content">Supports : Notation<span class="example">AA:BB:CC:DD:EE:FF</span></span></span></th>
+                        <th><span class="tip">Target IP <span class="tip-content">Supports single IP, IP-Ranges or CIDR Net-Masks<span class="example">1.1.1.1<br>192.168.0.0/24<br>192.168.1.33-192.168.1.69</span></span></span></th>
+                        <th><span class="tip">Port(s) <span class="tip-content">Supports single ports, comma separated lists, or port ranges<span class="example">443<br>20,21<br>8080-8090</span></span></span></th>
                         <th>Comment</th>
                     </tr>
                     <tr draggable="true">
                         <td class="delete">
-                            <button><span class="tip">x<span class="tooltip">Do you really want to delete this line?</span></span></button>
+                            <button><span class="tip">x<span class="tip-content">Do you really want to delete this line?</span></span></button>
                         </td>
                         <td class="direction">
                             <select>
-                                <option value="input" selected>INPUT</option>
+                                <option value="forward" selected>FORWARD</option>
+                                <option value="input">INPUT</option>
                                 <option value="output">OUTPUT</option>
-                                <option value="forward">FORWARD</option>
                             </select>
                         </td>
                         <td class="protocol">
@@ -66,7 +66,7 @@
 
         <main>
             <div class="container" id="buttons">
-                <button id="add"><span class="tip">Rule add<span class="tooltip">Creates a new line above this button</span></span></button>
+                <button id="add"><span class="tip">Rule add<span class="tip-content">Creates a new line above this button</span></span></button>
                 <button id="save">Write to file</button> or copy the code below...
             </div>
             <div class="container">
